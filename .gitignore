@@ -1,0 +1,17 @@
+# 编译输出
+target/
+*.class
+
+# IDE
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+
+# 日志
+*.log
+
+# 其他
+.DS_Store
