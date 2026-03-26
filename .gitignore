@@ -15,3 +15,4 @@ target/
 
 # 其他
 .DS_Store
+.worktrees/
