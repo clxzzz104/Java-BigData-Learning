@@ -529,3 +529,9 @@ The next implementation plan should prioritize:
 4. add authentication, RBAC, profile, and audit shell
 5. update docs for local simulation usage
 6. preserve and isolate big-data integration boundaries for later completion
+
+## Planning Note
+
+The first implementation plan derived from this design covers only the simulation-first Phase 1 scope.
+Cluster integration, Hudi/Hive layered modeling execution, and three-node deployment verification remain planned Phase 2 work.
+

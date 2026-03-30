@@ -10,6 +10,14 @@ target/
 .settings/
 .vscode/
 
+# 忽略 Maven 本地库和二进制文件
+.m2/
+**/repository-phase2/
+*.jar
+*.sha1
+*.repositories
+*.pom
+
 # 日志
 *.log
 

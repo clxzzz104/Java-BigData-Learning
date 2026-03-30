@@ -1,0 +1,150 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+spring:
+  application:
+    name: charging-behavior-analysis
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+    serialization:
+      write-dates-as-timestamps: false
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+cluster:
+  mode: bigdata
+  enabled: true
+  job-control: external
+  master-host: master
+  slave1-host: slave1
+  slave2-host: slave2
+
+hadoop:
+  nameservices: mycluster
+  hdfs-uri: hdfs://mycluster
+  user: hadoop
+  replication: 2
+  core-site-path: /opt/hadoop/etc/hadoop/core-site.xml
+  hdfs-site-path: /opt/hadoop/etc/hadoop/hdfs-site.xml
+
+zookeeper:
+  quorum: master:2181,slave1:2181,slave2:2181
+  session-timeout: 60000
+  connection-timeout: 30000
+
+kafka:
+  bootstrap-servers: master:9092,slave1:9092,slave2:9092
+  topic: charging-events
+  group-id: charging-consumer-group
+  auto-offset-reset: earliest
+  enable-auto-commit: false
+  key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+  value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+  producer:
+    key-serializer: org.apache.kafka.common.serialization.StringSerializer
+    value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    acks: all
+    retries: 3
+    batch-size: 16384
+    buffer-memory: 33554432
+  partitions: 3
+  replication-factor: 3
+
+hive:
+  metastore-uri: thrift://master:9083
+  jdbc-url: jdbc:hive2://master:10000/charging_analysis
+  driver-class: org.apache.hive.jdbc.HiveDriver
+  database: charging_analysis
+  warehouse-dir: /user/hive/warehouse
+  username: hadoop
+  password: "123456"
+
+spark:
+  master: yarn
+  deploy-mode: cluster
+  app-name: ChargingAnalysis
+  executor-memory: 2g
+  driver-memory: 1g
+  num-executors: 3
+  executor-cores: 2
+  spark-sql-warehouse-dir: /user/hive/warehouse
+  event-log-dir: hdfs://mycluster/spark-history
+  yarn-max-app-attempts: 2
+
+flink:
+  jobmanager-rpc-address: master
+  jobmanager-rpc-port: 6123
+  jobmanager-memory: 2048m
+  taskmanager-memory: 2048m
+  taskmanager-slots: 2
+  parallelism: 2
+  checkpoint-interval: 60000
+  checkpoint-timeout: 600000
+  checkpoint-dir: hdfs://mycluster/flink/checkpoints
+  savepoint-dir: hdfs://mycluster/flink/savepoints
+  ha-storage-dir: hdfs://mycluster/flink/ha
+  web-ui-url: http://master:8081
+
+hudi:
+  table-base-path: hdfs://mycluster/warehouse/hudi
+  table-name: charging_ods
+  record-key: event_id
+  partition-path: dt
+  precombine-key: update_time
+  table-type: MERGE_ON_READ
+  operation: upsert
+  parallelism: 200
+  hive-sync-enabled: true
+  hive-database: charging_analysis
+  hive-table: charging_ods
+
+mysql:
+  url: jdbc:mysql://master:3306/hive?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8
+  driver-class: com.mysql.cj.jdbc.Driver
+  username: hive
+  password: hive
+
+logging:
+  level:
+    root: INFO
+    com.charging: DEBUG
+    org.apache.spark: WARN
+    org.apache.flink: WARN
+    org.apache.kafka: WARN
+    org.apache.hadoop: WARN
+    org.apache.hudi: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n"
+
+simulation:
+  enabled: false
+  data-count: 1000
+  interval-ms: 1000
+
+analysis:
+  bigdata:
+    database: charging_analysis
+    ods-table: charging_ods
+    dwd-table: dwd_charging_event
+    prediction-table: ads_charging_prediction
